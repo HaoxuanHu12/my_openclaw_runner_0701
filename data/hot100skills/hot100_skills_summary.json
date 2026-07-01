@@ -1,0 +1,602 @@
+[
+  {
+    "skill_dir": "001_pskoett_self-improving-agent",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "002_oswalpalash_ontology",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "003_ivangdavila_self-improving",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "004_fly0pants_admapix",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "005_steipete_nano-banana-pro",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "006_steipete_obsidian",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "007_ide-rea_baidu-search",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "008_byungkyu_api-gateway",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "009_matrixy_agent-browser-clawdbot",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "010_steipete_mcporter",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "011_ivangdavila_word-docx",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "012_ivangdavila_excel-xlsx",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "013_gzlicanyi_imap-smtp-email",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "014_steipete_clawdhub",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "015_steipete_discord",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "016_theishangoswami_web-search-exa",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "017_ivangdavila_powerpoint-pptx",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "018_ide-rea_ai-ppt-generator",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "019_guohongbin-git_skill-finder-cn",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "020_steipete_peekaboo",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "021_ivangdavila_playwright",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "022_thomaslwang_moltguard",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "023_ivangdavila_data-analysis",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "024_steipete_spotify-player",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "025_steipete_openai-whisper-api",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "026_robbyczgw-cla_web-search-plus",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "027_byungkyu_klaviyo",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "028_ivangdavila_productivity",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "029_zhangdong_post-job",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "030_uroboros1205_prismfy-search",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "031_ivangdavila_market-research",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "032_steipete_camsnap",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "033_steipete_oracle",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "034_ivangdavila_image",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "035_othmanadi_planning-with-files",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "036_steipete_imsg",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "037_obrezhniev_verified-agent-identity",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "038_ivangdavila_screenshot",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "039_iampennyli_ima-skills",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "040_nitishgargiitd_image-cog",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "041_ivangdavila_proactivity",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "042_ivangdavila_git",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "043_paulshe_china-stock-analysis",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "044_iswalle_getnote",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "045_phenomenoner_openclaw-agent-optimize",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "046_steipete_video-transcript-downloader",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "047_jontsai_command-center",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "048_byungkyu_linkedin-api",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "049_ivangdavila_docker",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "050_ivangdavila_skill-finder",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "051_alphafactor_tushare",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "052_fly0pants_ecomseer",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "053_robbyczgw-cla_topic-monitor",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "054_lidayan_tushare-data",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "055_aaron-he-zhu_seo-content-writer",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "056_ngutman_video-subtitles",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "057_financial-ai-analyst_mx-finance-search",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "058_alirezarezvani_marketing-strategy-pmm",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "059_steipete_ordercli",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "060_rainer-liao_pexoai-agent",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "061_dannyshmueli_chart-image",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "062_davida-ps_clawsec-suite",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "063_dinstein_tech-news-digest",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "064_wscats_bilibili-all-in-one",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "065_financial-ai-analyst_mx-macro-data",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "066_wscats_smart-weekly-report",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "067_bobholamovic_paddleocr-doc-parsing",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "068_wscats_code-analysis-skills",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "069_russellfei_file-manager",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "070_nitishgargiitd_video-cog",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "071_wscats_interview-simulator",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "072_wscats_baidu-netdisk-skills",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "073_wscats_t-trading",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "074_shaw555_ocr-local",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "075_wscats_who-is-actor",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "076_wscats_resume-assistant",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "077_wscats_qq-zone-photo",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "078_wscats_university-applications",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "079_wscats_weiyun-skills",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "080_luruibu_beauty-generation-api",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "081_wscats_juejin-skills",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "082_wscats_eno",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "083_yueyanc_self-improving-proactive-agent",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "084_jaaneek_x-search",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "085_alirezarezvani_senior-architect",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "086_shaharsha_google-weather",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "087_aaron-he-zhu_competitor-analysis",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "088_michaelwang11394_video-agent",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "089_d4vinci_scrapling-official",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "090_nitishgargiitd_research-cog",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "091_mrsirg97-rgb_torchmarket",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "092_nitishgargiitd_story-cog",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "093_dbalve_fast-io",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "094_fedrov2025_skill-vetter-1-0-0",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "095_ai-chen2050_moltrade",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "096_nitishgargiitd_audio-cog",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "097_echo-of-machines_taskr",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "098_robbyczgw-cla_agent-chronicle",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "099_bitbrujo_agent-church",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  },
+  {
+    "skill_dir": "100_alirezarezvani_content-creator",
+    "task_files": {},
+    "task_scripts": {},
+    "root_files": []
+  }
+]
