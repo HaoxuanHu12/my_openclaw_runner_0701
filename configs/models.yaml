@@ -24,17 +24,17 @@ profiles:
 
   simulator_model:
     provider: openai_compatible
-    model: /nfs/FM/huhaoxuan/model_hub/Qwen/Qwen3.5-27B
+    model: /nfs/FM/huhaoxuan/model_hub/Qwen/Qwen3-8B
     api_key_env: OPENAI_API_KEY
     base_url_env: OPENAI_BASE_URL
     openclaw_provider_name: openai
-    context_window: 131072  # Qwen3.5-9B 支持 128K 上下文
-    timeout_seconds: 300
-    llm_timeout: 300  # LLM 请求超时（秒）
+    context_window: 50000  # Qwen3.5-9B 支持 128K 上下文
+    timeout_seconds: 600
+    llm_timeout: 600  # LLM 请求超时（秒）
     max_retries: 5
     thinking: false
     temperature: 0.2
-    max_tokens: 4000
+    max_tokens: 8192  # 调大以缓解 Qwen3 endless repeat 触发 max_tokens 截断
 
   judge_model:
     provider: openai_compatible

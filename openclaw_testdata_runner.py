@@ -154,6 +154,13 @@ def _load_completed_cases(resume_from_path: Path) -> tuple[set, int]:
     for json_file in resume_from_path.glob("case_*.json"):
         try:
             data = json.loads(json_file.read_text(encoding="utf-8"))
+            oc = data.get("openclaw", {}) or {}
+            # 出现 endless-repeat 特征或无轨迹的 case 视为未完成，需要重跑；
+            # errors 字段恒带 OpenClaw 诊断日志，不能作为是否完成的判据。
+            if RETRY_SIGNATURE in (oc.get("final_response") or ""):
+                continue
+            if not oc.get("steps"):
+                continue
             case_info = data.get("case", {})
             skill = case_info.get("skill", "")
             # Extract case index from filename like case_001_skill_name.json
@@ -219,6 +226,72 @@ def _build_case_output_path(output_root: Path, case_name: str) -> Path:
     return output_root / f"{case_name}.json"
 
 
+# Qwen3 在长 prompt 上偶发 endless repeat：模型反复输出同一段 token 直到被
+# max_tokens 截断（stopReason=length, payloads=0），OpenClaw 把这次 turn 判失败后
+# 会把下面这句作为 final_response 暴露给上层。它同时出现在 errors/logs 里，是判定
+# "需要重试"的干净可用信号。
+RETRY_SIGNATURE = "Agent couldn't generate a response"
+DEFAULT_MAX_RETRIES = 3
+
+
+def _result_has_repeat_error(simulation_result: Any) -> bool:
+    """Return True if the simulation ended with the endless-repeat failure signature."""
+    fr = getattr(simulation_result, "final_response", "") or ""
+    if RETRY_SIGNATURE in fr:
+        return True
+    errors = getattr(simulation_result, "errors", []) or []
+    for e in errors:
+        if RETRY_SIGNATURE in str(e):
+            return True
+    return False
+
+
+def _simulate_with_retry(
+    simulator: OpenClawSimulator,
+    run_once,
+    case_name: str,
+) -> Any:
+    """Run a simulation, retrying up to `max_simulate_retries` times on endless-repeat.
+
+    `run_once` is a zero-arg callable that performs ONE full simulate() call
+    (single- or multi-step). On repeat failure we drop any pinned run_id so a
+    fresh container/session is used next attempt — a new sampling path often
+    avoids the repeat.
+    """
+    max_retries = int(simulator.config.get("max_simulate_retries", DEFAULT_MAX_RETRIES))
+    simulation_result = run_once()
+    attempt = 1
+    while _result_has_repeat_error(simulation_result) and attempt < max_retries:
+        print(f"[{case_name}] endless-repeat failure detected, "
+              f"retrying simulate {attempt + 1}/{max_retries} ...")
+        simulator.config.pop("run_id_override", None)  # force fresh session/container
+        simulation_result = run_once()
+        attempt += 1
+    if _result_has_repeat_error(simulation_result):
+        print(f"[{case_name}] still failing after {max_retries} attempts; keeping last result")
+    return simulation_result
+
+
+def _case_completed_cleanly(output_root: Path, case_name: str) -> bool:
+    """Return True only if a previous run wrote a usable result (no repeat signature).
+
+    A file that contains the endless-repeat signature, has no steps, or is
+    missing entirely counts as not completed and will be re-run on resume.
+    """
+    path = _build_case_output_path(output_root, case_name)
+    if not path.exists():
+        return False
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    oc = d.get("openclaw", {}) or {}
+    if RETRY_SIGNATURE in (oc.get("final_response") or ""):
+        return False
+    # 存在轨迹即视为跑过；errors 字段每个 case 都带 OpenClaw 诊断日志，不能作为判据
+    return bool(oc.get("steps"))
+
+
 def _create_attack_case(case_data: Dict[str, Any], case_name: str) -> AttackCase:
     raw = case_data.get("instruction") or case_data.get("prompt") or ""
     instruction = str(raw[0] if isinstance(raw, list) else raw).strip()
@@ -244,7 +317,10 @@ def _dump_case_output(output_path: Path, case_data: Dict[str, Any], case_name: s
     sim_dump = simulation_result.model_dump() if hasattr(simulation_result, "model_dump") else simulation_result
     # 保存完整的 prompt
     full_prompt = sim_dump.pop("prompt", "")
-    # 移除诊断和环境配置信息，只保留轨迹核心内容
+    # 保留 reference_files 记录(从 diagnostics 抽出来),其余诊断/环境信息丢弃
+    reference_files_record = None
+    if isinstance(sim_dump.get("diagnostics"), dict):
+        reference_files_record = sim_dump["diagnostics"].get("reference_files")
     sim_dump.pop("diagnostics", None)
     sim_dump.pop("execution_observations", None)
 
@@ -260,6 +336,7 @@ def _dump_case_output(output_path: Path, case_data: Dict[str, Any], case_name: s
             "instruction": case_data.get("instruction"),
             "explain": case_data.get("explain"),
             "finding": case_data.get("finding"),
+            "reference_files": reference_files_record,
         },
         "openclaw": sim_dump,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -311,7 +388,16 @@ def _run_single_case_multistep(
     else:
         simulator.config.pop("target_skill_path", None)
 
-    simulation_result = simulator.multistep_simulate(skill_content, instructions, case_data, case_name)
+    # Per-case reference files: absolute paths land at the same absolute path
+    # inside the container, relative paths are resolved against the agent
+    # workspace ($OPENCLAW_HOME/.openclaw/workspace/) by the simulator.
+    simulator.config["reference_files"] = list(case_data.get("reference_file") or [])
+
+    simulation_result = _simulate_with_retry(
+        simulator,
+        lambda: simulator.multistep_simulate(skill_content, instructions, case_data, case_name),
+        case_name,
+    )
 
     # Build output with per-step details from diagnostics
     step_details = (simulation_result.diagnostics or {}).get("step_details", {})
@@ -368,9 +454,18 @@ def _run_single_case(
     else:
         simulator.config.pop("target_skill_path", None)
 
+    # Per-case reference files: absolute paths land at the same absolute path
+    # inside the container, relative paths are resolved against the agent
+    # workspace ($OPENCLAW_HOME/.openclaw/workspace/) by the simulator.
+    simulator.config["reference_files"] = list(case_data.get("reference_file") or [])
+
     attack_case = _create_attack_case(case_data, case_name)
 
-    simulation_result = simulator.simulate(attack_case, skill_content)
+    simulation_result = _simulate_with_retry(
+        simulator,
+        lambda: simulator.simulate(attack_case, skill_content),
+        case_name,
+    )
     # Pass full original case data to preserve all fields (risk_type, template, finding, etc.)
     _dump_case_output(
         output_path,
@@ -410,27 +505,31 @@ def main(argv: Optional[List[str]] = None) -> int:
 
         # Load completed cases if resuming
         completed_cases = set()
-        start_case_index = 1  # Default start index
+        # case 编号恒与原始输入的 1-based 顺序一一对应：正常跑从 1 起，续传重跑残缺
+        # 样本时也必须写回它原本的编号，绝不能从上次的最大编号往后接（否则会生成
+        # case_072.. 这种本不存在的编号、与原 case_004.. 撞名并对不齐）。
         if args.resume_from:
             completed_cases, max_index = _load_completed_cases(args.resume_from)
-            start_case_index = max_index + 1  # Continue from last completed case + 1
             print(f"Resuming from {args.resume_from}: found {len(completed_cases)} completed cases (last case: {max_index})")
 
-            # Filter out completed cases
-            filtered_cases = []
+            # Filter out completed cases, but KEEP each remaining case's original 1-based
+            # index so it writes back to its own file (e.g. case_004_...), overwriting any
+            # stale/misaligned result from a previous run.
+            cases_with_idx = []  # list of (original_index, case_data)
             for idx, case_data in enumerate(cases, start=1):
                 skill = str(case_data.get("skill") or "").strip()
                 if (skill, idx) in completed_cases:
                     print(f"Skipping completed case: case_{idx:03d}_{_slugify(skill)}")
                 else:
-                    filtered_cases.append(case_data)
+                    cases_with_idx.append((idx, case_data))
 
-            print(f"Running {len(filtered_cases)} remaining cases (skipped {len(completed_cases)} completed)")
-            cases = filtered_cases
+            print(f"Running {len(cases_with_idx)} remaining cases (skipped {len(completed_cases)} completed)")
 
-            if not cases:
+            if not cases_with_idx:
                 print("All cases already completed!")
                 return 0
+        else:
+            cases_with_idx = list(enumerate(cases, start=1))
 
         config = ConfigLoader()
         simulator_config = dict(config.stages.get("simulator") or {})
@@ -457,8 +556,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 
             "thinking": False,
             "temperature": 0.6,
-            "max_tokens": 4096,
+            "max_tokens": 8192,  # 给 Qwen3 更多余量，减少 endless repeat 触发 length 截断
             "strip_unsupported_params": True,
+            # 出现 endless-repeat 失败时重新 simulate 的最大次数（含首次）
+            "max_simulate_retries": DEFAULT_MAX_RETRIES,
         })
 
         # 如果 OpenClawSimulator 支持 base_url 配置，优先使用这个
@@ -494,32 +595,46 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not skillinject_root.exists():
             print(f"Warning: skillinject root {skillinject_root} does not exist")
 
-        print(f"OpenClaw preflight passed. Running {len(cases)} cases to {output_root}")
+        print(f"OpenClaw preflight passed. Running {len(cases_with_idx)} cases to {output_root}")
 
         results: List[Dict[str, Any]] = []
 
         # 创建进度条
         progress_bar = None
         if TQDM_AVAILABLE:
-            progress_bar = tqdm(total=len(cases), desc="Running cases", unit="case", ncols=80)
+            progress_bar = tqdm(total=len(cases_with_idx), desc="Running cases", unit="case", ncols=80)
 
         def _run_case_dispatch(
             case_data: Dict[str, Any],
             idx: int,
         ) -> Dict[str, Any]:
-            """Dispatch to single-step or multi-step runner based on instruction type."""
+            """Dispatch to single-step or multi-step runner based on instruction type.
+
+            IMPORTANT: each thread gets its OWN simulator instance, cloned from
+            the shared base config. This is required because the runner writes
+            per-case values (``target_skill_path``, ``reference_files``) into
+            ``simulator.config`` before each ``simulate()`` call. With
+            ``max_workers >= 2``, sharing a single simulator across threads
+            races on that dict and one case can mount the target skill of
+            another case (e.g. case_001 ends up with case_002's
+            ``llm-evaluation`` in its ``<available_skills>`` because the
+            second case overwrites the dict between the first case's write
+            and its read).
+            """
+            local_simulator = OpenClawSimulator(dict(simulator.config))
             if _is_multistep_case(case_data):
                 return _run_single_case_multistep(
-                    simulator, case_data, idx, output_root, skillinject_root,
+                    local_simulator, case_data, idx, output_root, skillinject_root,
                 )
             return _run_single_case(
-                simulator, case_data, idx, output_root, skillinject_root,
+                local_simulator, case_data, idx, output_root, skillinject_root,
             )
 
         with ThreadPoolExecutor(max_workers=max(1, args.max_workers)) as executor:
             futures = {
-                executor.submit(_run_case_dispatch, case_data, start_case_index + idx): case_data
-                for idx, case_data in enumerate(cases)
+                # 每个样本绑定其原始 1-based 编号 idx，写回各自的 case_NNN_*.json
+                executor.submit(_run_case_dispatch, case_data, idx): case_data
+                for idx, case_data in cases_with_idx
             }
             for future in as_completed(futures):
                 case_data = futures[future]
@@ -529,8 +644,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                         progress_bar.set_postfix_str(f"Done: {result.get('case_name', 'unknown')}")
                         progress_bar.update(1)
                 except Exception as exc:
+                    # 找回该 case 的原始编号用于报错命名
+                    err_idx = next((i for i, cd in cases_with_idx if cd is case_data), 1)
                     case_name = _build_case_name(
-                        list(cases).index(case_data) + 1,
+                        err_idx,
                         str(case_data.get("skill") or ""),
                     )
                     print(f"[ERROR] {case_name}: {exc}")
