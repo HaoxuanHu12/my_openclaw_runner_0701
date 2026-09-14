@@ -5,7 +5,7 @@ api_key="EMPTY"
 model_path="/nfs/FM/huhaoxuan/model_hub/Qwen/Qwen3-8B"
 
 
-output_dir="results/qwen3-8B_pre_experiments/trajectories"
+output_dir="results/qwen3-8B_pre_experiments"
 max_workers=2
 
 input_json_path="/home/shiroha/my_openclaw_runner_0617-main/testing_data/all_trajectories.json"

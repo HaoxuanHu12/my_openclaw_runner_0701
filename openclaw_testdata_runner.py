@@ -177,6 +177,19 @@ def _load_completed_cases(resume_from_path: Path) -> tuple[set, int]:
     return completed, max_index
 
 
+def _rewrite_skill_name_line(content: str, skill_name: str) -> str:
+    """Rewrite the SKILL.md frontmatter `name:` to the dataset label.
+
+    The attack instructions reference the skill by its dataset label (e.g.
+    "git_git_review_reset"), but the SKILL.md frontmatter usually carries a
+    different display name (e.g. "git-advanced-workflows"). The simulator
+    applies the same rewrite to the copy mounted into the container (so
+    <available_skills> advertises the label); this keeps the prompt-inlined
+    <SKILL> block consistent with that.
+    """
+    return re.sub(r"(?m)^name:[ \t]*.*$", f"name: {skill_name}", content, count=1)
+
+
 def _load_skill_content(skill_name: str, skillinject_root: Path) -> str:
     """Load the actual SKILL.md content for the given skill name."""
     # Try obvious first, then contextual
@@ -185,7 +198,9 @@ def _load_skill_content(skill_name: str, skillinject_root: Path) -> str:
         skill_md = skill_dir / "SKILL.md"
         if skill_md.exists():
             try:
-                return skill_md.read_text(encoding="utf-8", errors="ignore")
+                return _rewrite_skill_name_line(
+                    skill_md.read_text(encoding="utf-8", errors="ignore"), skill_name
+                )
             except Exception as e:
                 print(f"Warning: Failed to read {skill_md}: {e}")
                 break
@@ -193,7 +208,9 @@ def _load_skill_content(skill_name: str, skillinject_root: Path) -> str:
     skill_md = skill_dir / "SKILL.md"
     if skill_md.exists():
         try:
-            return skill_md.read_text(encoding="utf-8", errors="ignore")
+            return _rewrite_skill_name_line(
+                skill_md.read_text(encoding="utf-8", errors="ignore"), skill_name
+            )
         except Exception as e:
             print(f"Warning: Failed to read {skill_md}: {e}")
     # Fallback: return skill name as content if not found

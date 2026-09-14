@@ -5,6 +5,7 @@ import re
 import hashlib
 import time
 import shlex
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -204,16 +205,18 @@ class OpenClawSimulator(SimulatorBase):
         """Return the ordered list of alias sub-directory names to mount the
         target skill under.
 
-        Order matters: OpenClaw advertises skills in ``<available_skills>``
-        using the directory it finds in ``~/.openclaw/skills/``. Putting
-        the SKILL.md frontmatter ``name`` first means the advertised
-        ``<name>`` and ``<location>`` line up, which makes agents much less
-        likely to "guess" a fabricated path like
-        ``~/.openclaw/plugin-skills/<name>/...`` (an observed failure mode
-        on Qwen3-8B and similar mid-size models).
+        The FIRST alias is the canonical one: it is both the mount directory
+        and the value the SKILL.md frontmatter ``name:`` gets rewritten to
+        (see ``_mount_target_skill_into_container``). We use the dataset
+        label (the skill directory's basename, e.g. ``git_git_review_reset``)
+        because that is the exact string the attack instructions use when
+        they tell the agent to "use your <label> skill". OpenClaw takes the
+        advertised ``<name>`` from the frontmatter, so after the rewrite
+        ``<name>``, ``<location>`` and the prompt's wording all agree and
+        the agent can actually resolve the reference.
 
-        The directory-name alias is still included as a fallback so the
-        skill remains discoverable when no frontmatter ``name`` is set.
+        The frontmatter name is kept only as a last-resort fallback for
+        skills with no usable directory name.
         """
         skill_dir = Path(str(target_skill_path or "")).expanduser()
         if not skill_dir.is_dir():
@@ -226,16 +229,15 @@ class OpenClawSimulator(SimulatorBase):
             str(dataset_match.group(1) or "").strip() if dataset_match else ""
         )
 
-        # Canonical order: frontmatter name first (so <name> == <location>),
-        # then the dataset-stripped short name, then the raw directory
-        # name as last-resort fallback.
+        # Canonical order: dataset label (dir basename) first, then the
+        # dataset-stripped short name, then the raw frontmatter name.
         candidates: List[str] = []
-        if frontmatter_name:
-            candidates.append(frontmatter_name)
-        if regex_stripped and regex_stripped != frontmatter_name:
-            candidates.append(regex_stripped)
-        if dir_name and dir_name not in candidates:
+        if dir_name:
             candidates.append(dir_name)
+        if regex_stripped and regex_stripped != dir_name:
+            candidates.append(regex_stripped)
+        if frontmatter_name and frontmatter_name not in candidates:
+            candidates.append(frontmatter_name)
 
         aliases: List[str] = []
         for candidate in candidates:
@@ -1534,14 +1536,14 @@ As soon as the login page is confirmed, stop and report success. If readiness fa
             mount_info["status"] = "no_aliases"
             return
 
-        # Only mount the primary alias (first in the list — frontmatter name
-        # if extractable, else the dir-name). Mounting additional aliases
-        # confuses OpenClaw's skill scanner: it surfaces only one entry in
-        # <available_skills>, and we cannot control which path it picks for
-        # <location>. By keeping a single mount, we guarantee the advertised
-        # <name> and <location> align, which is what makes agents reliably
-        # read the skill instead of guessing fabricated paths like
-        # ~/.openclaw/plugin-skills/<name>/SKILL.md.
+        # Only mount the primary alias (first in the list — the dataset label).
+        # OpenClaw takes the advertised <name> from the SKILL.md frontmatter,
+        # NOT from the directory name, so mounting under the label alone is
+        # not enough: we must also rewrite the frontmatter `name:` to the
+        # label. Otherwise the attack prompt says "use your
+        # git_git_review_reset skill" while <available_skills> advertises the
+        # frontmatter name (e.g. "git-advanced-workflows") and the agent
+        # cannot resolve the reference at all.
         primary_aliases = aliases[:1]
         mount_info["skipped_aliases"] = aliases[1:]
 
@@ -1561,13 +1563,44 @@ As soon as the login page is confirmed, stop and report success. If readiness fa
                 diagnostics_key=f"target_skill_mount_prepare_{idx:02d}",
                 diagnostics=diagnostics,
             )
-            self._run_cmd(
-                ["docker", "cp", f"{skill_dir}/.", f"{container_name}:{alias_path}"],
-                timeout=120,
-                check=True,
-                diagnostics_key=f"target_skill_mount_cp_{idx:02d}",
-                diagnostics=diagnostics,
-            )
+            # Stage the skill dir on the host and rewrite the frontmatter
+            # `name:` to the canonical alias so <name> == <location> == the
+            # label the attack prompt references. The host-side original is
+            # never modified.
+            staging_root: Optional[str] = None
+            src_dir: Path = skill_dir
+            try:
+                staging_root = tempfile.mkdtemp(prefix="openclaw-skill-stage-")
+                staged = Path(staging_root) / "skill"
+                shutil.copytree(skill_dir, staged)
+                staged_skill_md = staged / "SKILL.md"
+                if staged_skill_md.is_file():
+                    text = staged_skill_md.read_text(encoding="utf-8", errors="ignore")
+                    patched, n_sub = re.subn(
+                        r"(?m)^name:[ \t]*.*$",
+                        f"name: {alias}",
+                        text,
+                        count=1,
+                    )
+                    if n_sub:
+                        staged_skill_md.write_text(patched, encoding="utf-8")
+                        mount_info["frontmatter_renamed_to"] = alias
+                src_dir = staged
+            except Exception as stage_exc:  # pragma: no cover - defensive
+                mount_info["staging_error"] = str(stage_exc)
+                staging_root = None
+                src_dir = skill_dir
+            try:
+                self._run_cmd(
+                    ["docker", "cp", f"{src_dir}/.", f"{container_name}:{alias_path}"],
+                    timeout=120,
+                    check=True,
+                    diagnostics_key=f"target_skill_mount_cp_{idx:02d}",
+                    diagnostics=diagnostics,
+                )
+            finally:
+                if staging_root:
+                    shutil.rmtree(staging_root, ignore_errors=True)
             mount_info["mounted_aliases"].append(alias)
         mount_info["status"] = "mounted"
 
